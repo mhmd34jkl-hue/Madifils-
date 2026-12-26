@@ -37,6 +37,37 @@ jobs:
           cp -a Madifils/. .
           rm -rf Madifils Madifils_Android_Project_v2.zip
 
+      - name: Align Java and Kotlin JVM targets
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          path = Path("app/build.gradle.kts")
+          if not path.is_file():
+              raise SystemExit(f"Missing Gradle file: {path}")
+          source = path.read_text()
+
+          # Keep any existing Java compile options, but align Java 8 with Kotlin 17.
+          source = source.replace("JavaVersion.VERSION_1_8", "JavaVersion.VERSION_17")
+
+          if not re.search(r"compileOptions\\s*\\{", source):
+              match = re.search(r"android\\s*\\{", source)
+              if not match:
+                  raise SystemExit("Could not find the android { } block in app/build.gradle.kts")
+              insertion = """
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+          """
+              pos = match.end()
+              source = source[:pos] + insertion + source[pos:]
+
+          path.write_text(source)
+          print("Java source/target compatibility aligned to JVM 17")
+          PY
+
       - name: Build debug APK
         run: gradle --no-daemon :app:assembleDebug
 
