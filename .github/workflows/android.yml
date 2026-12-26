@@ -51,8 +51,8 @@ jobs:
           # Keep any existing Java compile options, but align Java 8 with Kotlin 17.
           source = source.replace("JavaVersion.VERSION_1_8", "JavaVersion.VERSION_17")
 
-          if not re.search(r"compileOptions\\s*\\{", source):
-              match = re.search(r"android\\s*\\{", source)
+          if not re.search(r"compileOptions\s*\{", source):
+              match = re.search(r"android\s*\{", source)
               if not match:
                   raise SystemExit("Could not find the android { } block in app/build.gradle.kts")
               insertion = """
