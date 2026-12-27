@@ -44,11 +44,11 @@ jobs:
           p = Path("app/src/main/java/com/madifils/app/MainActivity.kt")
           s = p.read_text(encoding="utf-8")
           if "import androidx.compose.foundation.Canvas" not in s:
-              s = s.replace("import androidx.compose.foundation.*", "import androidx.compose.foundation.*\\nimport androidx.compose.foundation.Canvas")
+              s = s.replace("import androidx.compose.foundation.*", "import androidx.compose.foundation.*\nimport androidx.compose.foundation.Canvas")
           if "import androidx.compose.ui.geometry.CornerRadius" not in s:
-              s = s.replace("import androidx.compose.ui.graphics.Brush", "import androidx.compose.ui.geometry.CornerRadius\\nimport androidx.compose.ui.geometry.Offset\\nimport androidx.compose.ui.geometry.Size\\nimport androidx.compose.ui.graphics.Path\\nimport androidx.compose.ui.graphics.drawscope.Stroke\\nimport androidx.compose.ui.graphics.Brush")
-          start = s.index("@Composable\\nprivate fun BrandMark(")
-          end = s.index("\\n@Composable\\nprivate fun GlowCard", start)
+              s = s.replace("import androidx.compose.ui.graphics.Brush", "import androidx.compose.ui.geometry.CornerRadius\nimport androidx.compose.ui.geometry.Offset\nimport androidx.compose.ui.geometry.Size\nimport androidx.compose.ui.graphics.Path\nimport androidx.compose.ui.graphics.drawscope.Stroke\nimport androidx.compose.ui.graphics.Brush")
+          start = s.index("@Composable\nprivate fun BrandMark(")
+          end = s.index("\n@Composable\nprivate fun GlowCard", start)
           brand = r'''@Composable
           private fun BrandMark(size: Int = 82) {
               Canvas(Modifier.size(size.dp)) {
