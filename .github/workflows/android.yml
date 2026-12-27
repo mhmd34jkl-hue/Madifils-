@@ -58,6 +58,17 @@ jobs:
                           print(f"{j+1}: {lines[j]}")
           PY
 
+      - name: Inspect app source before integration
+        run: |
+          echo '===== MAIN ACTIVITY ====='
+          cat app/src/main/java/com/madifils/app/MainActivity.kt
+          echo '===== APP GRADLE ====='
+          cat app/build.gradle.kts
+          echo '===== MANIFEST ====='
+          cat app/src/main/AndroidManifest.xml
+          echo '===== RESOURCE FILES ====='
+          find app/src/main/res -maxdepth 3 -type f | sort
+
       - name: Align Java and Kotlin JVM targets
         run: |
           python3 - <<'PY'
