@@ -37,6 +37,27 @@ jobs:
           cp -a Madifils/. .
           rm -rf Madifils Madifils_Android_Project_v2.zip
 
+      - name: Locate guest button source
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          needles = ("متابعة كضيف", "متابعة", "guest")
+          for path in Path(".").rglob("*"):
+              if not path.is_file() or ".gradle" in path.parts or "build" in path.parts:
+                  continue
+              try:
+                  lines = path.read_text(encoding="utf-8").splitlines()
+              except Exception:
+                  continue
+              hits = [i for i, line in enumerate(lines) if any(n in line.lower() for n in needles)]
+              if hits:
+                  print(f"\\n===== {path} =====")
+                  for i in hits:
+                      start, end = max(0, i-12), min(len(lines), i+13)
+                      for j in range(start, end):
+                          print(f"{j+1}: {lines[j]}")
+          PY
+
       - name: Align Java and Kotlin JVM targets
         run: |
           python3 - <<'PY'
