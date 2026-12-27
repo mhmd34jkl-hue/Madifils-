@@ -92,13 +92,7 @@ jobs:
           })'''
           if old not in s: raise SystemExit("Login header anchor not found")
           s = s.replace(old, new, 1)
-          old_guest = '''        Spacer(Modifier.weight(1f))
-          Text("متابعة كضيف", Modifier.fillMaxWidth().clickable(onClick = onHome).padding(12.dp), color = Lavender, textAlign = TextAlign.Center)
-          if (notice != null) {'''
-          new_guest = '''        Spacer(Modifier.weight(1f))
-          if (notice != null) {'''
-          if old_guest not in s: raise SystemExit("Bottom guest button anchor not found")
-          s = s.replace(old_guest, new_guest, 1)
+          s = "\\n".join(line for line in s.splitlines() if 'Text("متابعة كضيف", Modifier.fillMaxWidth().clickable(onClick = onHome)' not in line) + "\\n"
           p.write_text(s, encoding="utf-8")
 
           res = Path("app/src/main/res/drawable")
