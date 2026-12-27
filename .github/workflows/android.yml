@@ -37,6 +37,84 @@ jobs:
           cp -a Madifils/. .
           rm -rf Madifils Madifils_Android_Project_v2.zip
 
+      - name: Apply Madifils branding and guest access fixes
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/src/main/java/com/madifils/app/MainActivity.kt")
+          s = p.read_text(encoding="utf-8")
+          if "import androidx.compose.foundation.Canvas" not in s:
+              s = s.replace("import androidx.compose.foundation.*", "import androidx.compose.foundation.*\\nimport androidx.compose.foundation.Canvas")
+          if "import androidx.compose.ui.geometry.CornerRadius" not in s:
+              s = s.replace("import androidx.compose.ui.graphics.Brush", "import androidx.compose.ui.geometry.CornerRadius\\nimport androidx.compose.ui.geometry.Offset\\nimport androidx.compose.ui.geometry.Size\\nimport androidx.compose.ui.graphics.Path\\nimport androidx.compose.ui.graphics.drawscope.Stroke\\nimport androidx.compose.ui.graphics.Brush")
+          start = s.index("@Composable\\nprivate fun BrandMark(")
+          end = s.index("\\n@Composable\\nprivate fun GlowCard", start)
+          brand = r'''@Composable
+          private fun BrandMark(size: Int = 82) {
+              Canvas(Modifier.size(size.dp)) {
+                  val sx = this.size.width / 100f
+                  val sy = this.size.height / 100f
+                  val tab = Path().apply {
+                      moveTo(48f*sx, 24f*sy)
+                      lineTo(83f*sx, 24f*sy)
+                      quadraticTo(91f*sx, 24f*sy, 95f*sx, 34f*sy)
+                      lineTo(95f*sx, 42f*sy)
+                      lineTo(53f*sx, 42f*sy)
+                      lineTo(43f*sx, 30f*sy)
+                      close()
+                  }
+                  drawPath(tab, Brush.linearGradient(listOf(Pink, Color(0xFFB900E8), Pink)))
+                  val folder = Path().apply {
+                      moveTo(7f*sx, 39f*sy)
+                      quadraticTo(7f*sx, 20f*sy, 25f*sx, 20f*sy)
+                      lineTo(42f*sx, 20f*sy)
+                      quadraticTo(49f*sx, 20f*sy, 54f*sx, 29f*sy)
+                      quadraticTo(58f*sx, 36f*sy, 66f*sx, 36f*sy)
+                      lineTo(83f*sx, 36f*sy)
+                      quadraticTo(95f*sx, 36f*sy, 95f*sx, 48f*sy)
+                      lineTo(95f*sx, 81f*sy)
+                      quadraticTo(95f*sx, 94f*sy, 82f*sx, 94f*sy)
+                      lineTo(19f*sx, 94f*sy)
+                      quadraticTo(7f*sx, 94f*sy, 7f*sx, 82f*sy)
+                      close()
+                  }
+                  drawPath(folder, Brush.linearGradient(listOf(Color(0xFFD78BFF), Color(0xFFAD16DB), Color(0xFF8200C8)), start=Offset(8f*sx,18f*sy), end=Offset(88f*sx,94f*sy)))
+                  drawPath(folder, Color.White.copy(alpha=.35f), style=Stroke(width=1.4f*sx))
+                  drawRoundRect(Color.White, Offset(25f*sx, 48f*sy), Size(36f*sx, 5.5f*sy), CornerRadius(3f*sx,3f*sy))
+                  drawRoundRect(Color.White.copy(alpha=.92f), Offset(25f*sx, 59f*sy), Size(24f*sx, 5.5f*sy), CornerRadius(3f*sx,3f*sy))
+              }
+          }
+          '''
+          s = s[:start] + brand + s[end:]
+          old = '        ScreenHeader(if (create) "إنشاء حساب جديد" else "تسجيل الدخول", onBack)'
+          new = '''        ScreenHeader(if (create) "إنشاء حساب جديد" else "تسجيل الدخول", onBack, trailing = {
+              TextButton(onClick = onHome) { Text("متابعة كضيف", color = Lavender, fontSize = 12.sp) }
+          })'''
+          if old not in s: raise SystemExit("Login header anchor not found")
+          s = s.replace(old, new, 1)
+          old_guest = '''        Spacer(Modifier.weight(1f))
+          Text("متابعة كضيف", Modifier.fillMaxWidth().clickable(onClick = onHome).padding(12.dp), color = Lavender, textAlign = TextAlign.Center)
+          if (notice != null) {'''
+          new_guest = '''        Spacer(Modifier.weight(1f))
+          if (notice != null) {'''
+          if old_guest not in s: raise SystemExit("Bottom guest button anchor not found")
+          s = s.replace(old_guest, new_guest, 1)
+          p.write_text(s, encoding="utf-8")
+
+          res = Path("app/src/main/res/drawable")
+          res.mkdir(parents=True, exist_ok=True)
+          (res / "ic_madifils_launcher.xml").write_text('''<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="100" android:viewportHeight="100">
+              <path android:fillColor="#E600C8" android:pathData="M48,24 L83,24 Q91,24 95,34 L95,42 L53,42 L43,30 Z"/>
+              <path android:fillColor="#A500D8" android:strokeColor="#EAC5FF" android:strokeAlpha="0.45" android:strokeWidth="1.2" android:pathData="M7,39 Q7,20 25,20 L42,20 Q49,20 54,29 Q58,36 66,36 L83,36 Q95,36 95,48 L95,81 Q95,94 82,94 L19,94 Q7,94 7,82 Z"/>
+              <path android:fillColor="#FFFFFF" android:pathData="M28,48 h30 a3,3 0 0 1 0,6 h-30 a3,3 0 0 1 0,-6 M28,59 h18 a3,3 0 0 1 0,6 h-18 a3,3 0 0 1 0,-6"/>
+          </vector>''', encoding="utf-8")
+          manifest = Path("app/src/main/AndroidManifest.xml")
+          m = manifest.read_text(encoding="utf-8")
+          m = m.replace('android:label="Madifils"', 'android:label="Madifils" android:icon="@drawable/ic_madifils_launcher" android:roundIcon="@drawable/ic_madifils_launcher"')
+          manifest.write_text(m, encoding="utf-8")
+          print("Applied folder branding, launcher icon and top-left guest action.")
+          PY
+
       - name: Locate guest button source
         run: |
           python3 - <<'PY'
